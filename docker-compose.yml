@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  prompt-optimizer-mcp-local:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    stdin_open: true
+    tty: true
+    volumes:
+      - ./src:/app/src
+      - ./dist:/app/dist
+    container_name: prompt-optimizer-mcp-local
