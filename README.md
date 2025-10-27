@@ -2,16 +2,16 @@
 
 Egy helyi (local) MCP (Model Context Protocol) szerver, amely prompt optimalizálást végez **ANÉLKÜL, hogy külső API-t hívna**. Ez a szerver Claude Desktop-ban fut, és Claude saját képességeit használja a prompt optimalizáláshoz.
 
-## Verzió 2.1.0 - Tools Alapú Működés
+## Verzió 2.1.0
 
-**🎉 ÚJ**: A szerver most **TOOLS-okat** használ resources helyett! Ez lehetővé teszi:
-- Interaktív prompt optimalizálást paraméterekkel
-- Validált inputokat
-- Részletes hibaüzeneteket
-- Bővíthető architektúrát
 
 ## Főbb jellemzők
 
+- **A szerver TOOL-ként működik!** - Ez lehetővé teszi:
+                                  - Interaktív prompt optimalizálást paraméterekkel
+                                  - Validált inputokat
+                                  - Részletes hibaüzeneteket
+                                  - Bővíthető architektúrát
 - **API-mentes működés** - Nincs szükség külső API kulcsra vagy költségekre
 - **Teljes adatvédelem** - Minden adat helyben marad, nem kerül harmadik félhez
 - **Gyors válaszidő** - Nincs hálózati késleltetés külső API hívások miatt
@@ -20,19 +20,10 @@ Egy helyi (local) MCP (Model Context Protocol) szerver, amely prompt optimalizá
 - **Docker alapú** - Könnyen telepíthető és hordozható
 - **TypeScript** - Típusbiztos, modern kódbázis
 
-## Előnyök
-
-✅ **Nincs API költség** - Nem kell fizetned semmilyen külső szolgáltatásért
-✅ **Teljes adatvédelem** - A promptjaid nem hagyják el a gépet
-✅ **Gyorsabb** - Nincs hálózati késleltetés
-✅ **Egyszerű** - Csak Docker kell hozzá
-✅ **Bővíthető** - Könnyen adhatsz hozzá új toolokat
-✅ **Validált** - Minden input validálva van
-✅ **Típusbiztos** - TypeScript támogatás
 
 ## Hogyan működik?
 
-Ez az MCP szerver **TOOLS-okat** szolgáltat Claude Desktop számára. Amikor használod a toolokat:
+Ez az MCP szerver **TOOL-okat** szolgáltat Claude Desktop számára. Amikor használod a toolokat:
 
 1. A szerver fogadja a tool hívást a paraméterekkel
 2. Validálja az inputokat
@@ -40,7 +31,6 @@ Ez az MCP szerver **TOOLS-okat** szolgáltat Claude Desktop számára. Amikor ha
 4. Visszaadja Claude-nak a promptot
 5. Claude maga hajtja végre az optimalizálást/elemzést
 
-Így **nincs szükség külső API hívásokra** - Claude saját képességeit használja!
 
 ## Elérhető Tools
 
