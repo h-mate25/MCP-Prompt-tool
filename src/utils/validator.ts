@@ -1,4 +1,4 @@
-import { OptimizePromptInput, AnalyzePromptInput } from "../tools/types.js";
+import { OptimizePromptInput, AnalyzePromptInput, ImprovePromptInput, ValidatePromptInput } from "../tools/types.js";
 
 export class ValidationError extends Error {
   constructor(message: string) {
@@ -66,5 +66,62 @@ export function validateAnalyzeInput(input: any): AnalyzePromptInput {
     prompt: input.prompt,
     language: input.language || "hu",
     include_suggestions: input.include_suggestions !== false
+  };
+}
+
+export function validateImproveInput(input: any): ImprovePromptInput {
+  if (!input.prompt || typeof input.prompt !== "string") {
+    throw new ValidationError("prompt is required and must be a string");
+  }
+
+  if (input.prompt.trim().length === 0) {
+    throw new ValidationError("prompt cannot be empty");
+  }
+
+  if (!input.improvement_goals || !Array.isArray(input.improvement_goals)) {
+    throw new ValidationError("improvement_goals is required and must be an array");
+  }
+
+  if (input.improvement_goals.length === 0) {
+    throw new ValidationError("improvement_goals cannot be empty");
+  }
+
+  const validLanguages = ["hu", "en"];
+  if (input.language && !validLanguages.includes(input.language)) {
+    throw new ValidationError(`language must be one of: ${validLanguages.join(", ")}`);
+  }
+
+  return {
+    prompt: input.prompt,
+    improvement_goals: input.improvement_goals,
+    constraints: input.constraints,
+    language: input.language || "hu"
+  };
+}
+
+export function validateValidateInput(input: any): ValidatePromptInput {
+  if (!input.prompt || typeof input.prompt !== "string") {
+    throw new ValidationError("prompt is required and must be a string");
+  }
+
+  if (input.prompt.trim().length === 0) {
+    throw new ValidationError("prompt cannot be empty");
+  }
+
+  const validStrictness = ["lenient", "normal", "strict"];
+  if (input.strictness && !validStrictness.includes(input.strictness)) {
+    throw new ValidationError(`strictness must be one of: ${validStrictness.join(", ")}`);
+  }
+
+  const validLanguages = ["hu", "en"];
+  if (input.language && !validLanguages.includes(input.language)) {
+    throw new ValidationError(`language must be one of: ${validLanguages.join(", ")}`);
+  }
+
+  return {
+    prompt: input.prompt,
+    requirements: input.requirements,
+    strictness: input.strictness || "normal",
+    language: input.language || "hu"
   };
 }

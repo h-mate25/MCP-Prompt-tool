@@ -1,6 +1,6 @@
 {
   "name": "prompt-optimizer-mcp-local",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "MCP szerver prompt optimalizáláshoz - Tools verzió",
   "type": "module",
   "main": "dist/index.js",

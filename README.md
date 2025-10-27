@@ -2,7 +2,7 @@
 
 Egy helyi (local) MCP (Model Context Protocol) szerver, amely prompt optimalizálást végez **ANÉLKÜL, hogy külső API-t hívna**. Ez a szerver Claude Desktop-ban fut, és Claude saját képességeit használja a prompt optimalizáláshoz.
 
-## Verzió 2.0.0 - Tools Alapú Működés
+## Verzió 2.1.0 - Tools Alapú Működés
 
 **🎉 ÚJ**: A szerver most **TOOLS-okat** használ resources helyett! Ez lehetővé teszi:
 - Interaktív prompt optimalizálást paraméterekkel
@@ -15,7 +15,7 @@ Egy helyi (local) MCP (Model Context Protocol) szerver, amely prompt optimalizá
 - **API-mentes működés** - Nincs szükség külső API kulcsra vagy költségekre
 - **Teljes adatvédelem** - Minden adat helyben marad, nem kerül harmadik félhez
 - **Gyors válaszidő** - Nincs hálózati késleltetés külső API hívások miatt
-- **2 fő tool** - Optimalizálás és elemzés
+- **4 fő tool** - Optimalizálás és elemzés
 - **Magyar és angol nyelv** - Mindkét nyelven elérhető
 - **Docker alapú** - Könnyen telepíthető és hordozható
 - **TypeScript** - Típusbiztos, modern kódbázis
@@ -93,6 +93,86 @@ Használd az analyze_prompt toolt:
 - prompt: "Te egy tapasztalt Python fejlesztő vagy. Írj nekem egy függvényt ami rendez egy listát."
 - language: hu
 - include_suggestions: true
+```
+
+
+### 3. improve_prompt
+
+Fejleszt tovább egy már létező, működő promptot konkrét fejlesztési célok szerint. Ez nem alapvető optimalizálás (arra való az optimize_prompt), hanem célzott finomhangolás specifikus irányokba.
+
+**Paraméterek:**
+- `prompt` (kötelező) - A fejlesztendő prompt
+- `improvement_goals` (kötelező) - Fejlesztési célok listája (tömb):
+  - `add_examples` - Példák hozzáadása
+  - `increase_specificity` - Specifikusabbá tétel
+  - `add_constraints` - Constraintek hozzáadása
+  - `improve_structure` - Struktúra javítása
+  - `add_output_format` - Output formátum meghatározása
+  - `add_chain_of_thought` - Gondolkodási lánc hozzáadása
+  - `simplify` - Egyszerűsítés
+  - `make_more_detailed` - Részletesebbé tétel
+- `constraints` (opcionális) - Korlátozások objektum:
+  - `max_length` - Maximális karakterszám
+  - `preserve_sections` - Megtartandó prompt részek (tömb)
+  - `tone` - Kívánt tónus (pl: formális, barátságos, technikai)
+  - `style` - Kívánt stílus
+- `language` (opcionális) - Nyelv: `hu` (alapértelmezett) vagy `en`
+
+**Példa használat:**
+```
+Használd az improve_prompt toolt:
+- prompt: "Te egy Python fejlesztő vagy. Írj nekem kódot."
+- improvement_goals: ["add_examples", "add_output_format", "increase_specificity"]
+- constraints: { "tone": "technikai", "max_length": 2000 }
+- language: hu
+```
+
+### 4. validate_prompt
+
+Ellenőrzi hogy egy prompt megfelel-e bizonyos minőségi kritériumoknak. Checklist-szerű validációt végez és részletes visszajelzést ad. **NEM optimalizál, csak ellenőriz.**
+
+**Paraméterek:**
+- `prompt` (kötelező) - Az ellenőrizendő prompt
+- `requirements` (opcionális) - Validációs követelmények objektum:
+  - `must_have_role` (boolean) - Kötelező-e a szerepkör definíció?
+  - `must_have_examples` (boolean) - Kötelező-e példákat tartalmaznia?
+  - `must_have_output_format` (boolean) - Kötelező-e output formátum specifikálása?
+  - `must_have_constraints` (boolean) - Kötelező-e constrainteket tartalmaznia?
+  - `min_clarity_score` (1-10) - Minimum világossági pontszám
+  - `min_length` (number) - Minimum karakterszám
+  - `max_length` (number) - Maximum karakterszám
+  - `target_model_compatibility` - Célmodell kompatibilitás (`claude`, `gpt`, `gemini`, `generic`)
+  - `forbidden_phrases` - Tiltott kifejezések listája (tömb)
+- `strictness` (opcionális) - Validáció szigorúsága:
+  - `lenient` - Megengedő (kis hiányosságok WARNING)
+  - `normal` - Kiegyensúlyozott (alapértelmezett)
+  - `strict` - Szigorú (kis hiányosságok is FAIL)
+- `language` (opcionális) - Nyelv: `hu` (alapértelmezett) vagy `en`
+
+**Validációs kritériumok:**
+- Szerepkör definíció
+- Feladat világossága
+- Struktúra
+- Specifikusság
+- Kontextus
+- Példák (ha kötelező)
+- Output formátum (ha kötelező)
+- Constraintek (ha kötelező)
+- Hosszúság (ha van min/max)
+- Tiltott kifejezések (ha van lista)
+
+**Példa használat:**
+```
+Használd a validate_prompt toolt:
+- prompt: "Írj nekem egy emailt"
+- requirements: {
+    "must_have_role": true,
+    "must_have_examples": true,
+    "must_have_output_format": true,
+    "min_clarity_score": 7
+  }
+- strictness: normal
+- language: hu
 ```
 
 ## Telepítés
@@ -328,6 +408,17 @@ Ha validációs hibát kapsz, ellenőrizd:
 
 ## Változásnapló
 
+
+### 2.1.0 (2025-10-27)
+- **ÚJ TOOL**: `improve_prompt` - Prompt finomhangolás specifikus fejlesztési célokkal
+- **ÚJ TOOL**: `validate_prompt` - Prompt minőség validáció részletes kritériumok szerint
+- Fejlesztési célok támogatása (példák, specifikusság, constraintek, struktúra, stb.)
+- Validációs követelmények testreszabhatósága
+- Szigorúsági szint választás (lenient, normal, strict)
+- 8 előre definiált fejlesztési stratégia az improverhez
+- 10 validációs kritérium checklist
+- Magyar és angol nyelv mindkét új toolnál
+- Prompts mappában: improver.ts és validator.ts hozzáadva
 ### 2.0.0 (2025-10-26)
 - **BREAKING**: Áttérés resources-ról tools-ra
 - Új `optimize_prompt` tool paraméterekkel
@@ -359,5 +450,5 @@ Ha problémába ütközöl vagy kérdésed van, nyiss egy issue-t a GitHub repos
 ---
 
 **Készítette:** Prompt Optimizer MCP Local csapat
-**Verzió:** 2.0.0
-**Utolsó frissítés:** 2025-10-26
+**Verzió:** 2.1.0
+**Utolsó frissítés:** 2025-10-27

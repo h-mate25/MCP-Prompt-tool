@@ -10,7 +10,15 @@ import {
 
 import { optimizePrompt } from "./tools/optimize-prompt.js";
 import { analyzePrompt } from "./tools/analyze-prompt.js";
-import { validateOptimizeInput, validateAnalyzeInput, ValidationError } from "./utils/validator.js";
+import { improvePrompt } from "./tools/improve-prompt.js";
+import { validatePrompt } from "./tools/validate-prompt.js";
+import {
+  validateOptimizeInput,
+  validateAnalyzeInput,
+  validateImproveInput,
+  validateValidateInput,
+  ValidationError
+} from "./utils/validator.js";
 import { Logger } from "./utils/logger.js";
 
 const logger = new Logger("MCPServer");
@@ -22,7 +30,7 @@ class PromptOptimizerServer {
     this.server = new Server(
       {
         name: "prompt-optimizer-mcp-local",
-        version: "2.0.0",
+        version: "2.1.0",
       },
       {
         capabilities: {
@@ -117,6 +125,132 @@ class PromptOptimizerServer {
               required: ["prompt"],
             },
           },
+          {
+            name: "improve_prompt",
+            description: "Fejleszt tovább egy már létező promptot konkrét célok szerint. Finomhangolást végez például példák hozzáadásával, specifikusabbá tételével, struktúra javításával.",
+            inputSchema: {
+              type: "object",
+              properties: {
+                prompt: {
+                  type: "string",
+                  description: "A fejlesztendő prompt",
+                },
+                improvement_goals: {
+                  type: "array",
+                  items: {
+                    type: "string"
+                  },
+                  description: "Fejlesztési célok lista (pl: 'add_examples', 'increase_specificity', 'add_constraints', 'improve_structure', 'add_output_format', 'add_chain_of_thought', 'simplify', 'make_more_detailed')",
+                },
+                constraints: {
+                  type: "object",
+                  properties: {
+                    max_length: {
+                      type: "number",
+                      description: "Maximális karakterszám"
+                    },
+                    preserve_sections: {
+                      type: "array",
+                      items: {
+                        type: "string"
+                      },
+                      description: "Megtartandó prompt részek"
+                    },
+                    tone: {
+                      type: "string",
+                      description: "Kívánt tónus (pl: formális, barátságos, technikai)"
+                    },
+                    style: {
+                      type: "string",
+                      description: "Kívánt stílus"
+                    }
+                  },
+                  description: "Opcionális korlátozások"
+                },
+                language: {
+                  type: "string",
+                  enum: ["hu", "en"],
+                  description: "Nyelv (alapértelmezett: hu)",
+                  default: "hu"
+                }
+              },
+              required: ["prompt", "improvement_goals"]
+            }
+          },
+          {
+            name: "validate_prompt",
+            description: "Ellenőrzi hogy egy prompt megfelel-e bizonyos minőségi kritériumoknak. Checklist-szerű validációt végez és részletes visszajelzést ad. NEM optimalizál, csak ellenőriz.",
+            inputSchema: {
+              type: "object",
+              properties: {
+                prompt: {
+                  type: "string",
+                  description: "Az ellenőrizendő prompt"
+                },
+                requirements: {
+                  type: "object",
+                  properties: {
+                    must_have_role: {
+                      type: "boolean",
+                      description: "Kötelező-e a szerepkör definíció?"
+                    },
+                    must_have_examples: {
+                      type: "boolean",
+                      description: "Kötelező-e példákat tartalmaznia?"
+                    },
+                    must_have_output_format: {
+                      type: "boolean",
+                      description: "Kötelező-e output formátum specifikálása?"
+                    },
+                    must_have_constraints: {
+                      type: "boolean",
+                      description: "Kötelező-e constrainteket tartalmaznia?"
+                    },
+                    min_clarity_score: {
+                      type: "number",
+                      minimum: 1,
+                      maximum: 10,
+                      description: "Minimum világossági pontszám (1-10)"
+                    },
+                    min_length: {
+                      type: "number",
+                      description: "Minimum karakterszám"
+                    },
+                    max_length: {
+                      type: "number",
+                      description: "Maximum karakterszám"
+                    },
+                    target_model_compatibility: {
+                      type: "string",
+                      enum: ["claude", "gpt", "gemini", "generic"],
+                      description: "Célmodell kompatibilitás ellenőrzése"
+                    },
+                    forbidden_phrases: {
+                      type: "array",
+                      items: {
+                        type: "string"
+                      },
+                      description: "Tiltott kifejezések listája"
+                    }
+                  },
+                  description: "Opcionális validációs követelmények"
+                },
+                strictness: {
+                  type: "string",
+                  enum: ["lenient", "normal", "strict"],
+                  description: "Validáció szigorúsága (alapértelmezett: normal)",
+                  default: "normal"
+                },
+                language: {
+                  type: "string",
+                  enum: ["hu", "en"],
+                  description: "Nyelv (alapértelmezett: hu)",
+                  default: "hu"
+                }
+              },
+              required: ["prompt"]
+            }
+          },
         ] satisfies Tool[],
       };
     });
@@ -157,6 +291,34 @@ class PromptOptimizerServer {
             };
           }
 
+          case "improve_prompt": {
+            const validatedInput = validateImproveInput(args);
+            const result = await improvePrompt(validatedInput);
+
+            return {
+              content: [
+                {
+                  type: "text",
+                  text: result,
+                },
+              ],
+            };
+          }
+
+          case "validate_prompt": {
+            const validatedInput = validateValidateInput(args);
+            const result = await validatePrompt(validatedInput);
+
+            return {
+              content: [
+                {
+                  type: "text",
+                  text: result,
+                },
+              ],
+            };
+          }
+
           default:
             throw new Error(`Unknown tool: ${name}`);
         }
@@ -186,7 +348,7 @@ class PromptOptimizerServer {
     const transport = new StdioServerTransport();
     await this.server.connect(transport);
     logger.info("Prompt Optimizer MCP Server running on stdio");
-    logger.info("Available tools: optimize_prompt, analyze_prompt");
+    logger.info("Available tools: optimize_prompt, analyze_prompt, improve_prompt, validate_prompt");
   }
 }
 
