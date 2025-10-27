@@ -1,4 +1,4 @@
-# Prompt Optimizer MCP Local asd
+# MCP Prompt tools
 
 Egy helyi (local) MCP (Model Context Protocol) szerver, amely prompt optimalizálást végez **ANÉLKÜL, hogy külső API-t hívna**. Ez a szerver Claude Desktop-ban fut, és Claude saját képességeit használja a prompt optimalizáláshoz.
 
