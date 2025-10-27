@@ -7,11 +7,11 @@ Egy helyi (local) MCP (Model Context Protocol) szerver, amely prompt optimalizá
 
 ## Főbb jellemzők
 
-- **A szerver TOOL-ként működik!** - Ez lehetővé teszi:
-                                  - Interaktív prompt optimalizálást paraméterekkel
-                                  - Validált inputokat
-                                  - Részletes hibaüzeneteket
-                                  - Bővíthető architektúrát
+- **A szerver TOOL-ként működik!** Ez lehetővé teszi:
+  - Interaktív prompt optimalizálást paraméterekkel
+  - Validált inputokat
+  - Részletes hibaüzeneteket
+  - Bővíthető architektúrát
 - **API-mentes működés** - Nincs szükség külső API kulcsra vagy költségekre
 - **Teljes adatvédelem** - Minden adat helyben marad, nem kerül harmadik félhez
 - **Gyors válaszidő** - Nincs hálózati késleltetés külső API hívások miatt
